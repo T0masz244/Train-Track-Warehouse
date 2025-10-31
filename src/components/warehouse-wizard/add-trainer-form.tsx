@@ -29,6 +29,8 @@ const formSchema = z.object({
 export function AddTrainerForm() {
   const { addTrainer, deleteTrainer, trainerPins, trainerName } = useApp();
   const { toast } = useToast();
+  const mainTrainers = ["Bharat", "Laura", "Tatjana", "Tom"];
+  const isMainTrainer = trainerName && mainTrainers.includes(trainerName);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -56,6 +58,14 @@ export function AddTrainerForm() {
   }
   
   const handleDeleteTrainer = (nameToDelete: string) => {
+    if (!isMainTrainer) {
+      toast({
+        variant: 'destructive',
+        title: 'Permission Denied',
+        description: 'You do not have permission to delete trainers.',
+      });
+      return;
+    }
     if (nameToDelete === trainerName) {
         toast({
             variant: 'destructive',
@@ -116,30 +126,33 @@ export function AddTrainerForm() {
         </form>
     </Form>
     
-    <Separator />
-    
-    <div>
-        <h3 className="text-sm font-medium mb-2">Existing Trainers</h3>
-        <ScrollArea className="h-48 rounded-md border">
-            <div className="p-4">
-                {otherTrainers.map(name => (
-                    <div key={name} className="flex items-center justify-between py-2 border-b last:border-b-0">
-                        <span className="text-sm">{name}</span>
-                        <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
-                            onClick={() => handleDeleteTrainer(name)}
-                            disabled={name === 'Bharat' || name === 'Laura' || name === 'Tatjana' || name === 'Tom'}
-                        >
-                            <UserX className="h-4 w-4" />
-                            <span className="sr-only">Delete {name}</span>
-                        </Button>
-                    </div>
-                ))}
-            </div>
-        </ScrollArea>
-    </div>
+    {isMainTrainer && (
+      <>
+        <Separator />
+        <div>
+            <h3 className="text-sm font-medium mb-2">Existing Trainers</h3>
+            <ScrollArea className="h-48 rounded-md border">
+                <div className="p-4">
+                    {otherTrainers.map(name => (
+                        <div key={name} className="flex items-center justify-between py-2 border-b last:border-b-0">
+                            <span className="text-sm">{name}</span>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
+                                onClick={() => handleDeleteTrainer(name)}
+                                disabled={mainTrainers.includes(name)}
+                            >
+                                <UserX className="h-4 w-4" />
+                                <span className="sr-only">Delete {name}</span>
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            </ScrollArea>
+        </div>
+      </>
+    )}
 
   </div>
   );
