@@ -1,4 +1,4 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/generate-renewal-date.ts';
+import '@/ai/flows/suggest-mandatory-training.ts';

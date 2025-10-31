@@ -1,34 +1,37 @@
-import type { ImagePlaceholder } from './placeholder-images';
+export type ResetEntry = {
+  resetBy: string;
+  resetDate: string;
+  previousCompletedDate: string | null;
+  previousStarterSignature: string | null;
+};
 
-export type Trainee = {
+export type TrainingModule = {
+  completed: boolean;
+  signedBy: string | null;
+  completedDate: string | null;
+  starterSignature: string | null;
+  renewalDate: string | null;
+  trainerSignature?: string | null;
+  resetHistory?: ResetEntry[];
+};
+
+export type Trainings = {
+  [key:string]: TrainingModule;
+};
+
+export type Starter = {
   id: string;
   name: string;
-  email: string;
+  employeeId: string;
   startDate: string;
-  avatar: ImagePlaceholder;
-  progress: number;
-};
-
-export type Task = {
-  id: string;
-  title: string;
-  description: string;
-};
-
-export type Module = {
-  id: string;
-  title: string;
-  description: string;
-  tasks: Task[];
-};
-
-export type AssignedTask = {
-  id: string;
-  traineeId: string;
-  taskId: string;
-  moduleId: string;
-  status: 'Pending' | 'In Progress' | 'Completed' | 'Overdue';
-  completedDate: string | null;
-  renewalDate: string | null;
-  assessmentResult: string | null;
+  trainings: Trainings;
+  createdAt: number;
+  createdBy: string;
+  agency?: string;
+  department?: string;
+  finalSignOff?: {
+    date: string;
+    trainerName: string;
+    trainerSignature: string;
+  }
 };

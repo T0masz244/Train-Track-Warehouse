@@ -1,0 +1,96 @@
+
+'use client';
+
+import { useApp } from '@/app/contexts/app-provider';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
+import React, { useState } from 'react';
+
+export function LoginScreen() {
+  const { login, trainerNames } = useApp();
+  const [trainerName, setTrainerName] = useState('');
+  const [pin, setPin] = useState('');
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (trainerName && pin) {
+      login(trainerName, pin);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen p-4">
+      <Card className="w-full max-w-md shadow-2xl">
+        <CardHeader className="text-center">
+          <CardTitle className="text-3xl font-bold text-foreground">
+            Trainer Login
+          </CardTitle>
+          <CardDescription>
+            Please identify yourself to access the tracker.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Alert className="mb-6 bg-amber-50 border-amber-200 dark:bg-amber-900/30 dark:border-amber-800">
+            <Terminal className="h-4 w-4" />
+            <AlertTitle className="text-amber-800 dark:text-amber-200">Demo PIN</AlertTitle>
+            <AlertDescription className="text-amber-700 dark:text-amber-300">
+              The PIN for all trainers is <strong>1234</strong> for demonstration purposes.
+            </AlertDescription>
+          </Alert>
+
+          <form onSubmit={handleLogin} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="trainer-name-select">Select Your Name</Label>
+              <Select value={trainerName} onValueChange={setTrainerName} required>
+                <SelectTrigger id="trainer-name-select">
+                  <SelectValue placeholder="--- Select Trainer ---" />
+                </SelectTrigger>
+                <SelectContent>
+                  {trainerNames.map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="trainer-pin">Enter PIN</Label>
+              <Input
+                type="password"
+                id="trainer-pin"
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                required
+                placeholder="Enter PIN (e.g., 1234)"
+              />
+            </div>
+            <Button
+              type="submit"
+              className="w-full py-3 text-base font-semibold"
+            >
+              Log In
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -1,110 +1,111 @@
-import type { Trainee, Module, AssignedTask } from './types';
-import { PlaceHolderImages } from './placeholder-images';
 
-export const modules: Module[] = [
-  {
-    id: 'mod-1',
-    title: 'Warehouse Safety',
-    description: 'Essential safety protocols and procedures for the warehouse environment.',
+export const TRAINING_MODULES_MAP: Record<string, { daysToRenew: number, pdfUrl?: string, isDekit?: boolean }> = {
+    "Site Tour": { daysToRenew: 0, isDekit: false },
+    "Fire Training": { daysToRenew: 365, isDekit: false },
+    "Manual Handling": { daysToRenew: 1095, isDekit: false },
+    "Sexual Harassment Awareness and Prevention": { daysToRenew: 365, isDekit: false },
+    "Inclusion": { daysToRenew: 365, isDekit: false },
+    "Handling Information the Right Way": { daysToRenew: 365, isDekit: false },
+    "Asbestos Safety": { daysToRenew: 1095, isDekit: false },
+    "LE001 - Pump Trucks": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1NTCIPIkKaChnpE82CYYAP3fEk3CJj307/preview", isDekit: false },
+    "LE004 - Food Hygiene Requirements": { daysToRenew: 730, pdfUrl: "https://drive.google.com/file/d/1ag52whFme4Cw4cw1WWz87pk9F3uqzqeS/preview", isDekit: false },
+    "LE005 - HACCP. Your Responsibility": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1E2GC_fVpSaa-M3P2YqKEOTiHWavUJgLk/preview", isDekit: false },
+    "LE006 - Loading and Unloading Procedures": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1hibUCP1Dd4w8noQqJkZicCU0ZzZDMP2W/preview", isDekit: false },
+    "LE010 - Dock Shutters": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1CvVXqETpZfePL5AXhyQbXnjoMZN93iJG/preview", isDekit: false },
+    "LE010A - Trailer Doors Practical Assessment": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1MP8is3-nPku-KegOiHAwSwip10ioZ6L/preview", isDekit: false },
+    "LE015 - Roll Cages": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1cjs3PFWYGVNgWBUJHFKkO9l4xGFvaKXl/preview", isDekit: false },
+    "LE016 - Safety Knives": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1zfxJmyrRTm-l1kGs3GX2axzhflTQYZ7T/preview", isDekit: false },
+    "LE057 - Site Rules, Safety & Induction Information": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1eO9eml_6ppNrkRRGlNzvc-JPBi2uA3jf/preview", isDekit: false },
+    "LE019 - Multi-Deck Trailers": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1fF2tzP7Lyaaswb85PaFCsw0OkLOopBpI/preview", isDekit: true },
+    "LE021 - Yard Safety, Bulk Pallet Handling: Aylesford": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1mEyRjIxXigIu8Q4uvLGhmtYMsE7oH4IH/preview", isDekit: true },
+    "LE035 - Aylesford Scissor Lift - Dekit Dock 300": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/14FaTcm3kT6Gp6AyVGJgA9Hz5qewW12nN/preview", isDekit: true },
+    "LE040 - Compactors": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1yEIKIHLav0rPGh9gRxgA3sMIy67myFhO/preview", isDekit: true },
+    "LE041 - Pressure Washers": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1V3l8yv_3a19xri4W2kGU1LeD7iXxcFIS/preview", isDekit: true },
+    "LE042 - Pallet Collapse at Height": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1nsu1Hd2DidQRIn7muWgzPDaIurDARI14/preview", isDekit: true },
+    "LE043 - Balers": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1CA_CrKueZ14nNC7J0dCbQ5hoo61ySUc-/preview", isDekit: true },
+    "LE056 - Trailer Wash": { daysToRenew: 0, pdfUrl: "https://drive.google.com/file/d/1ke-XYs8N7FtPppEAQNm-TnE6K-rIgo7R/preview", isDekit: true },
+};
+
+export const ADDITIONAL_TRAINING_MODULES_MAP: Record<string, { daysToRenew: number; tasks: string[] }> = {
+  "Loading": { 
+    daysToRenew: 0,
     tasks: [
-      { id: 'task-101', title: 'Fire Safety Training', description: 'Understanding fire hazards and evacuation procedures.' },
-      { id: 'task-102', title: 'Manual Handling Techniques', description: 'Proper techniques for lifting and moving objects to prevent injury.' },
-      { id: 'task-103', title: 'Hazardous Material Handling', description: 'Safe handling of chemical and hazardous substances.' },
-    ],
+      "Read LE006 LE010 SOP 401RDCCHLO",
+      "Dock checks - Ramps work/internal green light/spotlight",
+      "Opening trailer door",
+      "Use of the dock leveller",
+      "HHT scanning barcode",
+      "How to see if previous chambers have loaded cages",
+      "Check behind the bulkhead",
+      "Fridge settings and temperatures - all models",
+      "Check that the temperatures are set/reading correctly on the temperature control unit",
+      "Reporting temperature/fridge issues or missing cages",
+      "Dekit on the trailer procedures",
+      "Understand what to load - wave 1 & 3 - priority cages",
+      "Find cages in the lanes",
+      "Consolidation - food hygiene safe practices - raw meat/fish",
+      "Safe loading procedures - push/fixed wheels first/one cage at a time",
+      "Load patterns cages/milk dollies",
+      "Load lock bars/straps - tethered bars first",
+      "Storing unused bars",
+      "Ensure the load is safe",
+      "Ensure the load is set to the correct temperature",
+      "Use of bulkheads",
+      "Ensure temperatures are set correctly",
+      "Input temperatures on HHT",
+      "Set a compartment for the next chamber",
+      "Closing trailer door (safety warnings)",
+      "Setting the Crypta lock",
+      "Finalising load",
+      "C30 code usage"
+    ] 
   },
-  {
-    id: 'mod-2',
-    title: 'Equipment Operation',
-    description: 'Training on operating standard warehouse equipment.',
+  "Marshalling": { 
+    daysToRenew: 0,
     tasks: [
-      { id: 'task-201', title: 'Forklift Operation', description: 'Certification for operating a forklift.' },
-      { id: 'task-202', title: 'Pallet Jack Operation', description: 'Safe and efficient use of electric and manual pallet jacks.' },
-      { id: 'task-203', title: 'Conveyor Belt Systems', description: 'Operating and troubleshooting conveyor systems.' },
-    ],
+      "Understanding standard hand signals",
+      "Safe vehicle movement direction",
+      "Yard safety and awareness",
+      "Communicating with drivers",
+      "Emergency stop procedures"
+    ]
   },
-  {
-    id: 'mod-3',
-    title: 'Inventory Management',
-    description: 'Processes for tracking and managing warehouse inventory.',
+  "Goods Receiving": { 
+    daysToRenew: 0,
     tasks: [
-      { id: 'task-301', title: 'Using the WMS', description: 'Training on the Warehouse Management System software.' },
-      { id: 'task-302', title: 'Cycle Counting', description: 'Performing regular inventory counts.' },
-      { id: 'task-303', title: 'Receiving and Stowing', description: 'Procedures for incoming shipments.' },
-    ],
+      "Verifying delivery documentation",
+      "Inspecting goods for damage and quantity",
+      "Correct use of scanning equipment",
+      "Procedure for reporting discrepancies",
+      "Safe storage of received goods"
+    ]
   },
+};
+
+
+export const TRAINING_MODULES = Object.keys(TRAINING_MODULES_MAP).filter(key => !TRAINING_MODULES_MAP[key].isDekit);
+export const ADDITIONAL_TRAINING_MODULES = Object.keys(ADDITIONAL_TRAINING_MODULES_MAP);
+
+export const DEPARTMENTS = [
+    'AMB AM', 'AMB PM', 'AMB NTS',
+    'CHILL AM', 'CHILL PM', 'CHILL NTS',
+    'FRV AM', 'FRV PM', 'FRV NTS',
+    'DEKIT AM', 'DEKIT PM', 'DEKIT NTS'
 ];
 
-export const trainees: Trainee[] = [
-  {
-    id: 'trainee-1',
-    name: 'Alex Johnson',
-    email: 'alex.j@example.com',
-    startDate: '2023-10-15',
-    avatar: PlaceHolderImages[0],
-    progress: 75,
-  },
-  {
-    id: 'trainee-2',
-    name: 'Maria Garcia',
-    email: 'maria.g@example.com',
-    startDate: '2023-11-01',
-    avatar: PlaceHolderImages[1],
-    progress: 40,
-  },
-  {
-    id: 'trainee-3',
-    name: 'Chen Wei',
-    email: 'chen.w@example.com',
-    startDate: '2023-11-20',
-    avatar: PlaceHolderImages[2],
-    progress: 95,
-  },
-  {
-    id: 'trainee-4',
-    name: 'Fatima Al-Fassi',
-    email: 'fatima.a@example.com',
-    startDate: '2024-01-05',
-    avatar: PlaceHolderImages[3],
-    progress: 20,
-  },
-  {
-    id: 'trainee-5',
-    name: 'David Smith',
-    email: 'david.s@example.com',
-    startDate: '2024-02-01',
-    avatar: PlaceHolderImages[4],
-    progress: 100,
-  },
+export const JOB_ROLES = [
+  'Warehouse Operative',
+  'Forklift Operator',
+  'Inventory Clerk',
+  'Team Lead',
+  'Maintenance Technician',
+  'Receiving Clerk'
 ];
 
-export const assignedTasks: AssignedTask[] = [
-  // Trainee 1 (Alex Johnson)
-  { id: 'at-1', traineeId: 'trainee-1', moduleId: 'mod-1', taskId: 'task-101', status: 'Completed', completedDate: '2023-10-20', renewalDate: '2024-10-20', assessmentResult: 'Pass' },
-  { id: 'at-2', traineeId: 'trainee-1', moduleId: 'mod-1', taskId: 'task-102', status: 'Completed', completedDate: '2023-10-22', renewalDate: '2024-10-22', assessmentResult: 'Pass' },
-  { id: 'at-3', traineeId: 'trainee-1', moduleId: 'mod-2', taskId: 'task-201', status: 'In Progress', completedDate: null, renewalDate: null, assessmentResult: null },
-  { id: 'at-4', traineeId: 'trainee-1', moduleId: 'mod-3', taskId: 'task-301', status: 'Pending', completedDate: null, renewalDate: null, assessmentResult: null },
-  
-  // Trainee 2 (Maria Garcia)
-  { id: 'at-5', traineeId: 'trainee-2', moduleId: 'mod-1', taskId: 'task-101', status: 'In Progress', completedDate: null, renewalDate: null, assessmentResult: null },
-  { id: 'at-6', traineeId: 'trainee-2', moduleId: 'mod-1', taskId: 'task-102', status: 'Pending', completedDate: null, renewalDate: null, assessmentResult: null },
-
-  // Trainee 3 (Chen Wei)
-  { id: 'at-7', traineeId: 'trainee-3', moduleId: 'mod-1', taskId: 'task-101', status: 'Completed', completedDate: '2023-11-25', renewalDate: '2024-11-25', assessmentResult: 'Pass' },
-  { id: 'at-8', traineeId: 'trainee-3', moduleId: 'mod-2', taskId: 'task-201', status: 'Completed', completedDate: '2023-12-01', renewalDate: '2025-12-01', assessmentResult: 'Pass' },
-  { id: 'at-9', traineeId: 'trainee-3', moduleId: 'mod-3', taskId: 'task-301', status: 'Completed', completedDate: '2023-12-05', renewalDate: null, assessmentResult: 'Pass' },
-
-  // Trainee 4 (Fatima Al-Fassi)
-  { id: 'at-10', traineeId: 'trainee-4', moduleId: 'mod-1', taskId: 'task-101', status: 'Overdue', completedDate: null, renewalDate: null, assessmentResult: null },
-
-  // Trainee 5 (David Smith)
-  ...modules.flatMap((m) => m.tasks.map((t, i) => ({
-    id: `at-dave-${m.id}-${t.id}`,
-    traineeId: 'trainee-5',
-    moduleId: m.id,
-    taskId: t.id,
-    status: 'Completed' as const,
-    completedDate: `2024-02-${10+i}`,
-    renewalDate: `2025-02-${10+i}`,
-    assessmentResult: 'Pass'
-  }))),
+export const TRAINING_VIDEOS = [
+    { id: 'Z9A4_a-L9sQ', title: 'Warehouse Safety Tips' },
+    { id: 'u3n-8-3s_sA', title: 'Forklift Operation Guide' },
+    { id: '5Y6M2_m9aFk', title: 'Fire Extinguisher Training' },
+    { id: 'i3m1_g-e5f8', title: 'Warehouse Inventory Management' },
+    { id: 'x3-6r2_c9dY', title: 'Packing and Shipping Procedures' },
 ];
