@@ -1,3 +1,4 @@
+
 'use client';
 import { useApp } from '@/app/contexts/app-provider';
 import {
@@ -222,10 +223,6 @@ export function SignatureModal() {
     };
 
     updateTraining(signingContext.starterId, signingContext.moduleName, newTrainingState);
-    toast({
-        title: 'Training Completed',
-        description: `"${signingContext.moduleName}" for ${starter?.name} has been signed off.`,
-    })
     handleClose();
   }
 
@@ -285,3 +282,5 @@ export function SignatureModal() {
     </Dialog>
   );
 }
+
+    

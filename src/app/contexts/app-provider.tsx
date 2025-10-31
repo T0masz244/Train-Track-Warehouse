@@ -276,10 +276,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'OPEN_GUEST_NAME_MODAL' });
       } else {
         dispatch({ type: 'LOGIN', payload: { trainerName } });
-        toast({
-          title: 'Login Successful',
-          description: `Welcome, ${trainerName}!`,
-        });
       }
       return true;
     }
@@ -293,10 +289,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     dispatch({ type: 'LOGOUT' });
-    toast({
-        title: 'Logged Out',
-        description: 'You have been successfully logged out.',
-    });
   };
 
   const setGuestTrainerName = (name: string) => {
@@ -359,10 +351,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
 
     dispatch({ type: 'ADD_STARTER', payload: newStarter });
-    toast({
-        title: 'Success',
-        description: `New starter "${newStarter.name}" has been added.`,
-    })
     return true;
   };
   
@@ -550,3 +538,5 @@ export function useApp() {
 
   return { ...state, ...rest, trainerNames };
 }
+
+    
