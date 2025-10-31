@@ -50,7 +50,8 @@ type Action =
   | { type: 'OPEN_GUEST_NAME_MODAL' }
   | { type: 'CLOSE_GUEST_NAME_MODAL' }
   | { type: 'SET_GUEST_TRAINER_NAME'; payload: { name: string } }
-  | { type: 'ADD_TRAINER'; payload: { name: string; pin: string } };
+  | { type: 'ADD_TRAINER'; payload: { name: string; pin: string } }
+  | { type: 'DELETE_TRAINER'; payload: { name: string } };
 
 const initialState: AppState = {
   trainerName: null,
@@ -221,6 +222,15 @@ function appReducer(state: AppState, action: Action): AppState {
         },
       };
     }
+    case 'DELETE_TRAINER': {
+      const { name } = action.payload;
+      const newTrainerPins = { ...state.trainerPins };
+      delete newTrainerPins[name];
+      return {
+        ...state,
+        trainerPins: newTrainerPins,
+      };
+    }
     default:
       return state;
   }
@@ -251,6 +261,7 @@ type AppContextType = {
   closeGuestNameModal: () => void;
   setGuestTrainerName: (name: string) => void;
   addTrainer: (name: string, pin: string) => void;
+  deleteTrainer: (name: string) => void;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -494,6 +505,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'ADD_TRAINER', payload: { name, pin } });
   };
 
+  const deleteTrainer = (name: string) => {
+    dispatch({ type: 'DELETE_TRAINER', payload: { name } });
+  };
+
   const value = {
     state,
     login,
@@ -519,6 +534,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     closeGuestNameModal,
     setGuestTrainerName,
     addTrainer,
+    deleteTrainer,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

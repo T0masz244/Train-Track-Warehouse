@@ -15,9 +15,11 @@ import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { UserPlus } from 'lucide-react';
+import { UserPlus, UserX } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Separator } from '../ui/separator';
+import { ScrollArea } from '../ui/scroll-area';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -25,7 +27,7 @@ const formSchema = z.object({
 });
 
 export function AddTrainerForm() {
-  const { addTrainer, trainerPins } = useApp();
+  const { addTrainer, deleteTrainer, trainerPins, trainerName } = useApp();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -52,16 +54,34 @@ export function AddTrainerForm() {
     });
     form.reset();
   }
+  
+  const handleDeleteTrainer = (nameToDelete: string) => {
+    if (nameToDelete === trainerName) {
+        toast({
+            variant: 'destructive',
+            title: 'Action Not Allowed',
+            description: 'You cannot delete your own account.',
+        });
+        return;
+    }
+    deleteTrainer(nameToDelete);
+    toast({
+        title: 'Trainer Deleted',
+        description: `"${nameToDelete}" has been removed from the system.`,
+    });
+  };
+
+  const otherTrainers = Object.keys(trainerPins).filter(name => name !== 'Guest').sort();
 
   return (
+    <div className="space-y-6">
+    <Alert>
+        <AlertTitle>Trainer Management</AlertTitle>
+        <AlertDescription>
+            Add new trainers or remove existing ones. Only primary accounts have access to this section.
+        </AlertDescription>
+    </Alert>
     <Form {...form}>
-       <div className="space-y-6">
-        <Alert>
-            <AlertTitle>Trainer Management</AlertTitle>
-            <AlertDescription>
-                Add new trainers to the system. They will have full access to add starters and sign off training.
-            </AlertDescription>
-        </Alert>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
             control={form.control}
@@ -94,7 +114,33 @@ export function AddTrainerForm() {
             Add Trainer
             </Button>
         </form>
-      </div>
     </Form>
+    
+    <Separator />
+    
+    <div>
+        <h3 className="text-sm font-medium mb-2">Existing Trainers</h3>
+        <ScrollArea className="h-48 rounded-md border">
+            <div className="p-4">
+                {otherTrainers.map(name => (
+                    <div key={name} className="flex items-center justify-between py-2 border-b last:border-b-0">
+                        <span className="text-sm">{name}</span>
+                        <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
+                            onClick={() => handleDeleteTrainer(name)}
+                            disabled={name === 'Bharat' || name === 'Laura' || name === 'Tatjana' || name === 'Tom'}
+                        >
+                            <UserX className="h-4 w-4" />
+                            <span className="sr-only">Delete {name}</span>
+                        </Button>
+                    </div>
+                ))}
+            </div>
+        </ScrollArea>
+    </div>
+
+  </div>
   );
 }
