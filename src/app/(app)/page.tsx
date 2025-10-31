@@ -7,14 +7,7 @@ import {
   FileText,
 } from 'lucide-react';
 import Link from 'next/link';
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -37,8 +30,17 @@ import {
 import { assignedTasks, trainees, modules } from '@/lib/data';
 import type { AssignedTask } from '@/lib/types';
 import {
+  ChartContainer,
+  ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
+
+const chartConfig = {
+  completed: {
+    label: 'Completed',
+    color: 'hsl(var(--primary))',
+  },
+};
 
 export default function Dashboard() {
   const upcomingRenewals = assignedTasks
@@ -193,8 +195,8 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData}>
+            <ChartContainer config={chartConfig} className="min-h-[200px] w-full h-full">
+              <BarChart accessibilityLayer data={chartData}>
                 <XAxis
                   dataKey="name"
                   stroke="#888888"
@@ -209,7 +211,7 @@ export default function Dashboard() {
                   axisLine={false}
                   tickFormatter={(value) => `${value}`}
                 />
-                 <Tooltip
+                 <ChartTooltip
                     cursor={false}
                     content={<ChartTooltipContent hideLabel />}
                   />
@@ -219,7 +221,7 @@ export default function Dashboard() {
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
       </div>

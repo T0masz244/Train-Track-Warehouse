@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/card';
 import { assignedTasks, modules, trainees } from '@/lib/data';
 import {
+  ChartContainer,
   ChartTooltipContent
 } from '@/components/ui/chart';
 
@@ -46,6 +47,33 @@ export default function ReportsPage() {
   
   const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--destructive))'];
 
+  const chartConfigCompletion = {
+    completed: {
+      label: 'Completed',
+      color: 'hsl(var(--primary))',
+    },
+    pending: {
+      label: 'Pending',
+      color: 'hsl(var(--muted))',
+    },
+  };
+
+  const chartConfigTrainee = {
+    "Completed All": {
+      label: "Completed All",
+      color: "hsl(var(--chart-1))",
+    },
+    "In Progress": {
+      label: "In Progress",
+      color: "hsl(var(--chart-2))",
+    },
+    "Not Started": {
+      label: "Not Started",
+      color: "hsl(var(--destructive))",
+    },
+  };
+
+
   return (
     <div className="space-y-6">
        <div className="flex items-center justify-between">
@@ -66,8 +94,8 @@ export default function ReportsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={350}>
-              <BarChart data={completionData}>
+            <ChartContainer config={chartConfigCompletion} className="min-h-[350px] w-full">
+              <BarChart accessibilityLayer data={completionData}>
                 <XAxis
                   dataKey="name"
                   stroke="#888888"
@@ -98,7 +126,7 @@ export default function ReportsPage() {
                   name="Pending"
                 />
               </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
         <Card>
@@ -109,7 +137,7 @@ export default function ReportsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={350}>
+            <ChartContainer config={chartConfigTrainee} className="min-h-[350px] w-full">
               <PieChart>
                 <Tooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
                 <Pie
@@ -128,7 +156,7 @@ export default function ReportsPage() {
                 </Pie>
                 <Legend />
               </PieChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
       </div>
