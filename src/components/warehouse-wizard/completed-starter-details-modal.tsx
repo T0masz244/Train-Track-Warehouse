@@ -72,12 +72,9 @@ export function CompletedStarterDetailsModal() {
     openEditModal(starter.id);
   }
   
-  const allPossibleModules = [
-    ...Object.keys(TRAINING_MODULES_MAP),
-    ...Object.keys(ADDITIONAL_TRAINING_MODULES_MAP)
-  ];
-
-  const starterTrainingModules = allPossibleModules.filter(moduleName => starter.trainings[moduleName]);
+  const starterTrainingModules = Object.keys(starter.trainings)
+    .filter(moduleName => starter.trainings[moduleName]?.completed)
+    .sort((a, b) => a.localeCompare(b));
 
 
   return (
@@ -214,6 +211,9 @@ export function CompletedStarterDetailsModal() {
                         })}
                       </tbody>
                     </table>
+                     {starterTrainingModules.length === 0 && (
+                        <p className="p-4 text-center text-sm text-muted-foreground">This starter has not completed any training modules.</p>
+                    )}
                   </div>
                 </section>
             </div>

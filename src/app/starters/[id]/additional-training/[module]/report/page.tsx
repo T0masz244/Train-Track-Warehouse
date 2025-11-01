@@ -80,11 +80,13 @@ export default function AdditionalTrainingReportPage() {
                 <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
                     <div><strong>Starter:</strong></div>
                     <div>
-                        <img
-                            src={trainingRecord.starterSignature!}
-                            alt="Starter Signature"
-                            className="h-16 object-contain border bg-white rounded-sm p-1"
-                        />
+                        {trainingRecord.starterSignature && (
+                          <img
+                              src={trainingRecord.starterSignature}
+                              alt="Starter Signature"
+                              className="h-16 object-contain border bg-white rounded-sm p-1"
+                          />
+                        )}
                     </div>
                     <div><strong>Trainer:</strong></div>
                     <div>
