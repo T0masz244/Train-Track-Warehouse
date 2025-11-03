@@ -1,7 +1,7 @@
 'use client';
 import { Header } from '@/components/warehouse-wizard/header';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Home, Video } from 'lucide-react';
+import { Home, Video, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { TRAINING_VIDEOS } from '@/lib/data';
 import { usePathname, useRouter } from 'next/navigation';
@@ -56,8 +56,17 @@ export default function TrainingVideosPage() {
                       allowFullScreen
                     ></iframe>
                   </div>
-                  <div className="p-4 bg-card">
+                  <div className="p-4 bg-card flex justify-between items-center">
                     <h3 className="font-semibold text-lg">{video.title}</h3>
+                    <a
+                      href={`https://www.youtube.com/watch?v=${video.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm inline-flex items-center text-muted-foreground hover:text-primary transition-colors"
+                      title="Open on YouTube"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
                   </div>
                 </div>
               ))}
