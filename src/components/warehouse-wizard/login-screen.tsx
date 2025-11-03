@@ -38,8 +38,8 @@ export function LoginScreen() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4">
-       <div className="p-4 bg-primary text-primary-foreground w-full flex-col shadow-lg mb-8 rounded-lg flex justify-center items-center">
-         <div className="relative h-20 w-64">
+       <div className="p-2 bg-primary text-primary-foreground w-full flex-col shadow-lg mb-8 rounded-lg flex justify-center items-center">
+         <div className="relative h-16 w-52">
              <Image
                 src="/new-logo.png"
                 alt="Brand Logo"
@@ -48,7 +48,7 @@ export function LoginScreen() {
                 className="object-contain filter invert brightness-0"
             />
          </div>
-         <h1 className="text-2xl font-bold text-center">Warehouse Training Tracker</h1>
+         <h1 className="text-xl font-bold text-center">Warehouse Training Tracker</h1>
        </div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
