@@ -25,23 +25,23 @@ import { useState } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
-  pin: z.string().length(4, 'PIN must be exactly 4 digits.').regex(/^\d{4}$/, 'PIN must be 4 digits.'),
+  password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
-const pinFormSchema = z.object({
-  pin: z.string().length(4, 'PIN must be exactly 4 digits.').regex(/^\d{4}$/, 'PIN must be 4 digits.'),
+const passwordFormSchema = z.object({
+  password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
 
-function ResetPinDialog({ trainerName, onPinReset }: { trainerName: string; onPinReset: (pin: string) => void }) {
+function ResetPasswordDialog({ trainerName, onPasswordReset }: { trainerName: string; onPasswordReset: (password: string) => void }) {
     const [open, setOpen] = useState(false);
-    const form = useForm<z.infer<typeof pinFormSchema>>({
-        resolver: zodResolver(pinFormSchema),
-        defaultValues: { pin: '' },
+    const form = useForm<z.infer<typeof passwordFormSchema>>({
+        resolver: zodResolver(passwordFormSchema),
+        defaultValues: { password: '' },
     });
 
-    const handleReset = (values: z.infer<typeof pinFormSchema>) => {
-        onPinReset(values.pin);
+    const handleReset = (values: z.infer<typeof passwordFormSchema>) => {
+        onPasswordReset(values.password);
         form.reset();
         setOpen(false);
     };
@@ -51,33 +51,33 @@ function ResetPinDialog({ trainerName, onPinReset }: { trainerName: string; onPi
             <DialogTrigger asChild>
                 <Button variant="ghost" size="sm" className="text-muted-foreground h-8 w-8 p-0">
                     <KeyRound className="h-4 w-4" />
-                    <span className="sr-only">Reset PIN for {trainerName}</span>
+                    <span className="sr-only">Reset Password for {trainerName}</span>
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Reset PIN for {trainerName}</DialogTitle>
+                    <DialogTitle>Reset Password for {trainerName}</DialogTitle>
                     <DialogDescription>
-                        Enter a new 4-digit PIN for this user. They will be able to log in with this new PIN immediately.
+                        Enter a new password for this user. It must be at least 8 characters long.
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(handleReset)} className="space-y-4 py-4">
                         <FormField
                             control={form.control}
-                            name="pin"
+                            name="password"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>New 4-Digit PIN</FormLabel>
+                                <FormLabel>New Password</FormLabel>
                                 <FormControl>
-                                    <Input type="password" placeholder="e.g., 5678" {...field} maxLength={4} />
+                                    <Input type="password" placeholder="e.g., newpassword123" {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )}
                         />
                         <DialogFooter>
-                            <Button type="submit">Reset PIN</Button>
+                            <Button type="submit">Reset Password</Button>
                         </DialogFooter>
                     </form>
                 </Form>
@@ -87,7 +87,7 @@ function ResetPinDialog({ trainerName, onPinReset }: { trainerName: string; onPi
 }
 
 export function AddTrainerForm() {
-  const { addTrainer, deleteTrainer, trainerPins, trainerName, updateTrainerPin } = useApp();
+  const { addTrainer, deleteTrainer, trainerPasswords, trainerName, updateTrainerPassword } = useApp();
   const { toast } = useToast();
   const mainTrainers = ["Bharat", "Laura", "Tatjana", "Tom"];
   const isMainTrainer = trainerName && mainTrainers.includes(trainerName);
@@ -96,12 +96,12 @@ export function AddTrainerForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      pin: '',
+      password: '',
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    if (trainerPins[values.name]) {
+    if (trainerPasswords[values.name]) {
         form.setError('name', {
             type: 'manual',
             message: 'This trainer name already exists.',
@@ -109,7 +109,7 @@ export function AddTrainerForm() {
         return;
     }
     
-    addTrainer(values.name, values.pin);
+    addTrainer(values.name, values.password);
     toast({
       title: 'Trainer Added',
       description: `"${values.name}" has been added as a trainer.`,
@@ -141,23 +141,23 @@ export function AddTrainerForm() {
     });
   };
 
-  const handlePinReset = (nameToUpdate: string, newPin: string) => {
+  const handlePasswordReset = (nameToUpdate: string, newPin: string) => {
      if (!isMainTrainer) {
       toast({
         variant: 'destructive',
         title: 'Permission Denied',
-        description: 'You do not have permission to reset PINs.',
+        description: 'You do not have permission to reset passwords.',
       });
       return;
     }
-    updateTrainerPin(nameToUpdate, newPin);
+    updateTrainerPassword(nameToUpdate, newPin);
     toast({
-      title: 'PIN Updated',
-      description: `The PIN for "${nameToUpdate}" has been successfully reset.`,
+      title: 'Password Updated',
+      description: `The password for "${nameToUpdate}" has been successfully reset.`,
     });
   };
 
-  const otherTrainers = Object.keys(trainerPins).filter(name => name !== 'Guest').sort();
+  const otherTrainers = Object.keys(trainerPasswords).filter(name => name !== 'Guest').sort();
 
   return (
     <div className="space-y-6">
@@ -184,12 +184,12 @@ export function AddTrainerForm() {
             />
             <FormField
             control={form.control}
-            name="pin"
+            name="password"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>4-Digit PIN</FormLabel>
+                <FormLabel>Password (min. 8 characters)</FormLabel>
                 <FormControl>
-                    <Input type="password" placeholder="e.g., 5678" {...field} maxLength={4} />
+                    <Input type="password" placeholder="e.g., password1234" {...field} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
@@ -213,9 +213,9 @@ export function AddTrainerForm() {
                         <div key={name} className="flex items-center justify-between py-2 border-b last:border-b-0">
                             <span className="text-sm">{name}</span>
                             <div className="flex items-center gap-2">
-                                <ResetPinDialog 
+                                <ResetPasswordDialog 
                                     trainerName={name} 
-                                    onPinReset={(newPin) => handlePinReset(name, newPin)}
+                                    onPasswordReset={(newPassword) => handlePasswordReset(name, newPassword)}
                                 />
                                 <Button 
                                     variant="ghost" 

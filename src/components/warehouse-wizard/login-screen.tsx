@@ -27,12 +27,12 @@ import Image from 'next/image';
 export function LoginScreen() {
   const { login, trainerNames } = useApp();
   const [trainerName, setTrainerName] = useState('');
-  const [pin, setPin] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (trainerName && pin) {
-      login(trainerName, pin);
+    if (trainerName && password) {
+      login(trainerName, password);
     }
   };
 
@@ -66,14 +66,6 @@ export function LoginScreen() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Alert className="mb-6 bg-amber-50 border-amber-200 dark:bg-amber-900/30 dark:border-amber-800">
-              <Terminal className="h-4 w-4" />
-              <AlertTitle className="text-amber-800 dark:text-amber-200">Demo PIN</AlertTitle>
-              <AlertDescription className="text-amber-700 dark:text-amber-300">
-                The PIN for all trainers is <strong>1234</strong> for demonstration purposes.
-              </AlertDescription>
-            </Alert>
-
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="trainer-name-select">Select Your Name</Label>
@@ -91,14 +83,14 @@ export function LoginScreen() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="trainer-pin">Enter PIN</Label>
+                <Label htmlFor="trainer-password">Enter Password</Label>
                 <Input
                   type="password"
-                  id="trainer-pin"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
+                  id="trainer-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
-                  placeholder="Enter PIN (e.g., 1234)"
+                  placeholder="Enter your password"
                 />
               </div>
               <Button

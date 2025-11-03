@@ -24,7 +24,7 @@ type AppState = {
   isEditModalOpen: boolean;
   editContext: { starterId: string } | null;
   isGuestNameModalOpen: boolean;
-  trainerPins: Record<string, string>;
+  trainerPasswords: Record<string, string>;
   trainingModules: Record<string, { daysToRenew: number, pdfUrl?: string, isDekit?: boolean }>;
 };
 
@@ -51,9 +51,9 @@ type Action =
   | { type: 'OPEN_GUEST_NAME_MODAL' }
   | { type: 'CLOSE_GUEST_NAME_MODAL' }
   | { type: 'SET_GUEST_TRAINER_NAME'; payload: { name: string } }
-  | { type: 'ADD_TRAINER'; payload: { name: string; pin: string } }
+  | { type: 'ADD_TRAINER'; payload: { name: string; password: string } }
   | { type: 'DELETE_TRAINER'; payload: { name: string } }
-  | { type: 'UPDATE_TRAINER_PIN'; payload: { name: string; pin: string } }
+  | { type: 'UPDATE_TRAINER_PASSWORD'; payload: { name: string; password: string } }
   | { type: 'ADD_TRAINING_MODULE'; payload: { name: string; details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean } } }
   | { type: 'UPDATE_TRAINING_MODULE'; payload: { name: string; details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean } } }
   | { type: 'DELETE_TRAINING_MODULE'; payload: { name: string } };
@@ -74,12 +74,12 @@ const initialState: AppState = {
   isEditModalOpen: false,
   editContext: null,
   isGuestNameModalOpen: false,
-  trainerPins: {
-    "Bharat": "1234",
-    "Laura": "1234",
-    "Tatjana": "1234",
-    "Tom": "1234",
-    "Guest": "0000",
+  trainerPasswords: {
+    "Bharat": "password1234",
+    "Laura": "password1234",
+    "Tatjana": "password1234",
+    "Tom": "password1234",
+    "Guest": "password1234",
   },
   trainingModules: defaultTrainingModules,
 };
@@ -91,7 +91,7 @@ function appReducer(state: AppState, action: Action): AppState {
     case 'LOGOUT':
       return {
         ...initialState,
-        trainerPins: state.trainerPins,
+        trainerPasswords: state.trainerPasswords,
         starters: state.starters, // Keep starters on logout
         trainingModules: state.trainingModules,
       };
@@ -220,31 +220,31 @@ function appReducer(state: AppState, action: Action): AppState {
     case 'CLOSE_EDIT_MODAL':
       return { ...state, isEditModalOpen: false, editContext: null };
     case 'ADD_TRAINER': {
-      const { name, pin } = action.payload;
+      const { name, password } = action.payload;
       return {
         ...state,
-        trainerPins: {
-          ...state.trainerPins,
-          [name]: pin,
+        trainerPasswords: {
+          ...state.trainerPasswords,
+          [name]: password,
         },
       };
     }
     case 'DELETE_TRAINER': {
       const { name } = action.payload;
-      const newTrainerPins = { ...state.trainerPins };
-      delete newTrainerPins[name];
+      const newTrainerPasswords = { ...state.trainerPasswords };
+      delete newTrainerPasswords[name];
       return {
         ...state,
-        trainerPins: newTrainerPins,
+        trainerPasswords: newTrainerPasswords,
       };
     }
-    case 'UPDATE_TRAINER_PIN': {
-      const { name, pin } = action.payload;
+    case 'UPDATE_TRAINER_PASSWORD': {
+      const { name, password } = action.payload;
       return {
         ...state,
-        trainerPins: {
-          ...state.trainerPins,
-          [name]: pin,
+        trainerPasswords: {
+          ...state.trainerPasswords,
+          [name]: password,
         },
       };
     }
@@ -284,7 +284,7 @@ function appReducer(state: AppState, action: Action): AppState {
 
 type AppContextType = {
   state: AppState;
-  login: (trainerName: string, pin: string) => boolean;
+  login: (trainerName: string, password: string) => boolean;
   logout: () => void;
   addStarter: (starterData: Omit<Starter, 'id' | 'createdAt' | 'createdBy'>) => boolean;
   editStarter: (starterId: string, updatedData: Partial<Omit<Starter, 'id' | 'trainings' | 'createdAt'>>) => void;
@@ -306,9 +306,9 @@ type AppContextType = {
   openGuestNameModal: () => void;
   closeGuestNameModal: () => void;
   setGuestTrainerName: (name: string) => void;
-  addTrainer: (name: string, pin: string) => void;
+  addTrainer: (name: string, password: string) => void;
   deleteTrainer: (name: string) => void;
-  updateTrainerPin: (name: string, pin: string) => void;
+  updateTrainerPassword: (name: string, password: string) => void;
   addTrainingModule: (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => void;
   updateTrainingModule: (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => void;
   deleteTrainingModule: (name: string) => void;
@@ -320,8 +320,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
   const { toast } = useToast();
 
-  const login = (trainerName: string, pin: string) => {
-    if (state.trainerPins[trainerName] === pin) {
+  const login = (trainerName: string, password: string) => {
+    if (state.trainerPasswords[trainerName] === password) {
       if (trainerName === 'Guest') {
         dispatch({ type: 'OPEN_GUEST_NAME_MODAL' });
       } else {
@@ -332,7 +332,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Invalid PIN. Please try again.',
+        description: 'Invalid Password. Please try again.',
     });
     return false;
   };
@@ -537,16 +537,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'CLOSE_GUEST_NAME_MODAL' });
   };
 
-  const addTrainer = (name: string, pin: string) => {
-    dispatch({ type: 'ADD_TRAINER', payload: { name, pin } });
+  const addTrainer = (name: string, password: string) => {
+    dispatch({ type: 'ADD_TRAINER', payload: { name, password } });
   };
 
   const deleteTrainer = (name: string) => {
     dispatch({ type: 'DELETE_TRAINER', payload: { name } });
   };
   
-  const updateTrainerPin = (name: string, pin: string) => {
-    dispatch({ type: 'UPDATE_TRAINER_PIN', payload: { name, pin } });
+  const updateTrainerPassword = (name: string, password: string) => {
+    dispatch({ type: 'UPDATE_TRAINER_PASSWORD', payload: { name, password } });
   };
 
   const addTrainingModule = (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => {
@@ -585,7 +585,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setGuestTrainerName,
     addTrainer,
     deleteTrainer,
-    updateTrainerPin,
+    updateTrainerPassword,
     addTrainingModule,
     updateTrainingModule,
     deleteTrainingModule,
@@ -600,8 +600,10 @@ export function useApp() {
     throw new Error('useApp must be used within an AppProvider');
   }
   const { state, ...rest } = context;
-  const trainerNames = Object.keys(state.trainerPins).sort();
+  const trainerNames = Object.keys(state.trainerPasswords).sort();
   const trainingModules = state.trainingModules;
+  const trainerPasswords = state.trainerPasswords;
 
-  return { ...state, ...rest, trainerNames, trainingModules };
+
+  return { ...state, ...rest, trainerNames, trainingModules, trainerPasswords };
 }
