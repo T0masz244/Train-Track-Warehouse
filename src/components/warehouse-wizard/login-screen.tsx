@@ -22,6 +22,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import React, { useState } from 'react';
+import Image from 'next/image';
 
 export function LoginScreen() {
   const { login, trainerNames } = useApp();
@@ -36,7 +37,19 @@ export function LoginScreen() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-4">
+    <div className="flex flex-col items-center justify-center min-h-screen p-4">
+       <div className="p-4 bg-primary text-primary-foreground w-full flex-col shadow-lg mb-8 rounded-lg flex justify-center items-center">
+         <div className="relative h-20 w-64">
+             <Image
+                src="/new-logo.png"
+                alt="Brand Logo"
+                fill
+                priority
+                className="object-contain filter invert brightness-0"
+            />
+         </div>
+         <h1 className="text-2xl font-bold text-center">Warehouse Training Tracker</h1>
+       </div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-foreground">
