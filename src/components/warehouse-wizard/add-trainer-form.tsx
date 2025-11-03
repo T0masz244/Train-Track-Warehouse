@@ -33,7 +33,7 @@ const passwordFormSchema = z.object({
 });
 
 
-function ResetPasswordDialog({ trainerName, onPasswordReset }: { trainerName: string; onPasswordReset: (password: string) => void }) {
+function ResetPasswordDialog({ trainerName, currentPassword, onPasswordReset }: { trainerName: string; currentPassword?: string; onPasswordReset: (password: string) => void }) {
     const [open, setOpen] = useState(false);
     const form = useForm<z.infer<typeof passwordFormSchema>>({
         resolver: zodResolver(passwordFormSchema),
@@ -41,6 +41,13 @@ function ResetPasswordDialog({ trainerName, onPasswordReset }: { trainerName: st
     });
 
     const handleReset = (values: z.infer<typeof passwordFormSchema>) => {
+        if (currentPassword && values.password === currentPassword) {
+            form.setError('password', {
+                type: 'manual',
+                message: 'New password cannot be the same as the old password.',
+            });
+            return;
+        }
         onPasswordReset(values.password);
         form.reset();
         setOpen(false);
@@ -58,7 +65,7 @@ function ResetPasswordDialog({ trainerName, onPasswordReset }: { trainerName: st
                 <DialogHeader>
                     <DialogTitle>Reset Password for {trainerName}</DialogTitle>
                     <DialogDescription>
-                        Enter a new password for this user. It must be at least 8 characters long.
+                        Enter a new password for this user. It must be at least 8 characters long and different from the current password.
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -141,7 +148,7 @@ export function AddTrainerForm() {
     });
   };
 
-  const handlePasswordReset = (nameToUpdate: string, newPin: string) => {
+  const handlePasswordReset = (nameToUpdate: string, newPassword: string) => {
      if (!isMainTrainer) {
       toast({
         variant: 'destructive',
@@ -150,7 +157,7 @@ export function AddTrainerForm() {
       });
       return;
     }
-    updateTrainerPassword(nameToUpdate, newPin);
+    updateTrainerPassword(nameToUpdate, newPassword);
     toast({
       title: 'Password Updated',
       description: `The password for "${nameToUpdate}" has been successfully reset.`,
@@ -214,7 +221,8 @@ export function AddTrainerForm() {
                             <span className="text-sm">{name}</span>
                             <div className="flex items-center gap-2">
                                 <ResetPasswordDialog 
-                                    trainerName={name} 
+                                    trainerName={name}
+                                    currentPassword={trainerPasswords[name]}
                                     onPasswordReset={(newPassword) => handlePasswordReset(name, newPassword)}
                                 />
                                 <Button 
