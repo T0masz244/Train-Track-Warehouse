@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useApp } from '@/app/contexts/app-provider';
@@ -14,11 +15,11 @@ export function Header() {
         <div className="flex items-center gap-4">
           <div className="relative h-10 w-32">
             <Image
-              src="/logo.png"
+              src="/new-logo.png"
               alt="Brand Logo"
               fill
               priority
-              className="object-contain invert"
+              className="object-contain"
             />
           </div>
           <h1 className="text-2xl font-bold">Warehouse Training Tracker</h1>
