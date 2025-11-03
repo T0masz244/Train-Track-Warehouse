@@ -19,7 +19,7 @@ export function Header() {
               alt="Brand Logo"
               fill
               priority
-              className="object-contain"
+              className="object-contain filter invert brightness-0"
             />
           </div>
           <h1 className="text-2xl font-bold">Warehouse Training Tracker</h1>
