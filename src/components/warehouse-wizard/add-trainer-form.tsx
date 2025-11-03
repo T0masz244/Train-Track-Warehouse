@@ -15,19 +15,79 @@ import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { UserPlus, UserX } from 'lucide-react';
+import { KeyRound, UserPlus, UserX } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Separator } from '../ui/separator';
 import { ScrollArea } from '../ui/scroll-area';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { useState } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   pin: z.string().length(4, 'PIN must be exactly 4 digits.').regex(/^\d{4}$/, 'PIN must be 4 digits.'),
 });
 
+const pinFormSchema = z.object({
+  pin: z.string().length(4, 'PIN must be exactly 4 digits.').regex(/^\d{4}$/, 'PIN must be 4 digits.'),
+});
+
+
+function ResetPinDialog({ trainerName, onPinReset }: { trainerName: string; onPinReset: (pin: string) => void }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm<z.infer<typeof pinFormSchema>>({
+        resolver: zodResolver(pinFormSchema),
+        defaultValues: { pin: '' },
+    });
+
+    const handleReset = (values: z.infer<typeof pinFormSchema>) => {
+        onPinReset(values.pin);
+        form.reset();
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-muted-foreground h-8 w-8 p-0">
+                    <KeyRound className="h-4 w-4" />
+                    <span className="sr-only">Reset PIN for {trainerName}</span>
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Reset PIN for {trainerName}</DialogTitle>
+                    <DialogDescription>
+                        Enter a new 4-digit PIN for this user. They will be able to log in with this new PIN immediately.
+                    </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(handleReset)} className="space-y-4 py-4">
+                        <FormField
+                            control={form.control}
+                            name="pin"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>New 4-Digit PIN</FormLabel>
+                                <FormControl>
+                                    <Input type="password" placeholder="e.g., 5678" {...field} maxLength={4} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <DialogFooter>
+                            <Button type="submit">Reset PIN</Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export function AddTrainerForm() {
-  const { addTrainer, deleteTrainer, trainerPins, trainerName } = useApp();
+  const { addTrainer, deleteTrainer, trainerPins, trainerName, updateTrainerPin } = useApp();
   const { toast } = useToast();
   const mainTrainers = ["Bharat", "Laura", "Tatjana", "Tom"];
   const isMainTrainer = trainerName && mainTrainers.includes(trainerName);
@@ -78,6 +138,22 @@ export function AddTrainerForm() {
     toast({
         title: 'Trainer Deleted',
         description: `"${nameToDelete}" has been removed from the system.`,
+    });
+  };
+
+  const handlePinReset = (nameToUpdate: string, newPin: string) => {
+     if (!isMainTrainer) {
+      toast({
+        variant: 'destructive',
+        title: 'Permission Denied',
+        description: 'You do not have permission to reset PINs.',
+      });
+      return;
+    }
+    updateTrainerPin(nameToUpdate, newPin);
+    toast({
+      title: 'PIN Updated',
+      description: `The PIN for "${nameToUpdate}" has been successfully reset.`,
     });
   };
 
@@ -136,16 +212,22 @@ export function AddTrainerForm() {
                     {otherTrainers.map(name => (
                         <div key={name} className="flex items-center justify-between py-2 border-b last:border-b-0">
                             <span className="text-sm">{name}</span>
-                            <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                className="text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
-                                onClick={() => handleDeleteTrainer(name)}
-                                disabled={mainTrainers.includes(name)}
-                            >
-                                <UserX className="h-4 w-4" />
-                                <span className="sr-only">Delete {name}</span>
-                            </Button>
+                            <div className="flex items-center gap-2">
+                                <ResetPinDialog 
+                                    trainerName={name} 
+                                    onPinReset={(newPin) => handlePinReset(name, newPin)}
+                                />
+                                <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    className="text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
+                                    onClick={() => handleDeleteTrainer(name)}
+                                    disabled={mainTrainers.includes(name)}
+                                >
+                                    <UserX className="h-4 w-4" />
+                                    <span className="sr-only">Delete {name}</span>
+                                </Button>
+                            </div>
                         </div>
                     ))}
                 </div>

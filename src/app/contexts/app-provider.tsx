@@ -53,6 +53,7 @@ type Action =
   | { type: 'SET_GUEST_TRAINER_NAME'; payload: { name: string } }
   | { type: 'ADD_TRAINER'; payload: { name: string; pin: string } }
   | { type: 'DELETE_TRAINER'; payload: { name: string } }
+  | { type: 'UPDATE_TRAINER_PIN'; payload: { name: string; pin: string } }
   | { type: 'ADD_TRAINING_MODULE'; payload: { name: string; details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean } } }
   | { type: 'UPDATE_TRAINING_MODULE'; payload: { name: string; details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean } } }
   | { type: 'DELETE_TRAINING_MODULE'; payload: { name: string } };
@@ -237,6 +238,16 @@ function appReducer(state: AppState, action: Action): AppState {
         trainerPins: newTrainerPins,
       };
     }
+    case 'UPDATE_TRAINER_PIN': {
+      const { name, pin } = action.payload;
+      return {
+        ...state,
+        trainerPins: {
+          ...state.trainerPins,
+          [name]: pin,
+        },
+      };
+    }
     case 'ADD_TRAINING_MODULE': {
       const { name, details } = action.payload;
       const newTrainingModules = { ...state.trainingModules, [name]: details };
@@ -297,6 +308,7 @@ type AppContextType = {
   setGuestTrainerName: (name: string) => void;
   addTrainer: (name: string, pin: string) => void;
   deleteTrainer: (name: string) => void;
+  updateTrainerPin: (name: string, pin: string) => void;
   addTrainingModule: (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => void;
   updateTrainingModule: (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => void;
   deleteTrainingModule: (name: string) => void;
@@ -532,6 +544,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const deleteTrainer = (name: string) => {
     dispatch({ type: 'DELETE_TRAINER', payload: { name } });
   };
+  
+  const updateTrainerPin = (name: string, pin: string) => {
+    dispatch({ type: 'UPDATE_TRAINER_PIN', payload: { name, pin } });
+  };
 
   const addTrainingModule = (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => {
     dispatch({ type: 'ADD_TRAINING_MODULE', payload: { name, details } });
@@ -569,6 +585,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setGuestTrainerName,
     addTrainer,
     deleteTrainer,
+    updateTrainerPin,
     addTrainingModule,
     updateTrainingModule,
     deleteTrainingModule,
