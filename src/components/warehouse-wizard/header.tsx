@@ -13,7 +13,7 @@ export function Header() {
     <header className="bg-primary text-primary-foreground shadow-lg p-4">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
         <div className="flex-1 flex justify-start">
-            <div className="relative h-12 w-40">
+            <div className="relative h-16 w-52">
                 <Image
                 src="/new-logo.png"
                 alt="Brand Logo"
