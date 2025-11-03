@@ -1,6 +1,7 @@
+
 'use client';
 import { useApp } from '@/app/contexts/app-provider';
-import { ADDITIONAL_TRAINING_MODULES_MAP, TRAINING_MODULES_MAP } from '@/lib/data';
+import { ADDITIONAL_TRAINING_MODULES_MAP } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { getRenewalStatus, formatDate } from '@/lib/utils';
 import { FileDown, Trash2, XCircle, PlusCircle, Pencil, History } from 'lucide-react';
@@ -21,7 +22,8 @@ export function CompletedStarterDetailsModal() {
     updateTraining, 
     trainerName,
     openAdditionalTrainingModal,
-    openEditModal
+    openEditModal,
+    trainingModules
   } = useApp();
   const starter = starters.find((s) => s.id === completedDetailsContext?.starterId);
   const { toast } = useToast();

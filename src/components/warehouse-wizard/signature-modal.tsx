@@ -12,7 +12,7 @@ import {
 import { Button } from '../ui/button';
 import React, { useRef, useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { TRAINING_MODULES_MAP, ADDITIONAL_TRAINING_MODULES_MAP } from '@/lib/data';
+import { ADDITIONAL_TRAINING_MODULES_MAP } from '@/lib/data';
 import { Label } from '../ui/label';
 import { Input } from '../ui/input';
 
@@ -94,7 +94,7 @@ const SignaturePad = ({ title, canvasRef, onDraw, clear, signatureDrawn }: { tit
 
 
 export function SignatureModal() {
-  const { isSignatureModalOpen, closeSignatureModal, signingContext, starters, updateTraining, trainerName } = useApp();
+  const { isSignatureModalOpen, closeSignatureModal, signingContext, starters, updateTraining, trainerName, trainingModules } = useApp();
   const starterCanvasRef = useRef<HTMLCanvasElement>(null);
   const trainerCanvasRef = useRef<HTMLCanvasElement>(null);
   const [starterSignatureDrawn, setStarterSignatureDrawn] = useState(false);
@@ -202,7 +202,7 @@ export function SignatureModal() {
     const today = new Date();
     const completedDateString = today.toISOString().substring(0, 10);
     
-    const allModulesMap = { ...TRAINING_MODULES_MAP, ...ADDITIONAL_TRAINING_MODULES_MAP };
+    const allModulesMap = { ...trainingModules, ...ADDITIONAL_TRAINING_MODULES_MAP };
     const moduleInfo = allModulesMap[signingContext.moduleName];
     const renewalDays = moduleInfo?.daysToRenew;
             
@@ -271,10 +271,10 @@ export function SignatureModal() {
             )}
         </div>
         <DialogFooter className="grid grid-cols-2 gap-2">
-          <Button type="button" onClick={saveSignature} disabled={!starterSignatureDrawn} className="w-full">
+          <Button type="button" onClick={saveSignature} disabled={!starterSignatureDrawn}>
             Save & Complete
           </Button>
-           <Button type="button" variant="outline" onClick={handleClose} className="w-full">
+           <Button type="button" variant="outline" onClick={handleClose}>
             Cancel
           </Button>
         </DialogFooter>
@@ -282,5 +282,3 @@ export function SignatureModal() {
     </Dialog>
   );
 }
-
-    

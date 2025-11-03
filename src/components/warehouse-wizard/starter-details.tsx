@@ -1,5 +1,6 @@
+
 'use client';
-import { TRAINING_MODULES, TRAINING_MODULES_MAP } from '@/lib/data';
+import { TRAINING_MODULES_MAP } from '@/lib/data';
 import type { Starter } from '@/lib/types';
 import { Button } from '../ui/button';
 import { TableCell, TableRow } from '../ui/table';
@@ -20,7 +21,7 @@ export function calculateCompletion(starter: Starter) {
 }
 
 export function TrainingDetails({ starter }: { starter: Starter }) {
-    const { openSignatureModal, updateTraining, trainerName, openFinalSignOffModal } = useApp();
+    const { openSignatureModal, updateTraining, trainerName, openFinalSignOffModal, trainingModules } = useApp();
     const { toast } = useToast();
     const completionPercentage = calculateCompletion(starter);
     const isComplete = completionPercentage === 100;
@@ -94,7 +95,7 @@ export function TrainingDetails({ starter }: { starter: Starter }) {
                         const training = starter.trainings?.[moduleName];
                         if (!training) return null;
 
-                        const allModulesMap = { ...TRAINING_MODULES_MAP }; // Extend this if additional modules are in a different map
+                        const allModulesMap = { ...trainingModules }; // Extend this if additional modules are in a different map
                         const moduleInfo = allModulesMap[moduleName];
                         
                         let renewalDateDisplay = 'N/A';

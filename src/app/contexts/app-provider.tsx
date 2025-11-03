@@ -1,7 +1,7 @@
 
 'use client';
 
-import { TRAINING_MODULES_MAP } from '@/lib/data';
+import { TRAINING_MODULES_MAP as defaultTrainingModules } from '@/lib/data';
 import type { Starter, TrainingModule, ResetEntry } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import React, { createContext, useContext, useReducer, type ReactNode } from 'react';
@@ -25,6 +25,7 @@ type AppState = {
   editContext: { starterId: string } | null;
   isGuestNameModalOpen: boolean;
   trainerPins: Record<string, string>;
+  trainingModules: Record<string, { daysToRenew: number, pdfUrl?: string, isDekit?: boolean }>;
 };
 
 type Action =
@@ -51,7 +52,10 @@ type Action =
   | { type: 'CLOSE_GUEST_NAME_MODAL' }
   | { type: 'SET_GUEST_TRAINER_NAME'; payload: { name: string } }
   | { type: 'ADD_TRAINER'; payload: { name: string; pin: string } }
-  | { type: 'DELETE_TRAINER'; payload: { name: string } };
+  | { type: 'DELETE_TRAINER'; payload: { name: string } }
+  | { type: 'ADD_TRAINING_MODULE'; payload: { name: string; details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean } } }
+  | { type: 'UPDATE_TRAINING_MODULE'; payload: { name: string; details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean } } }
+  | { type: 'DELETE_TRAINING_MODULE'; payload: { name: string } };
 
 const initialState: AppState = {
   trainerName: null,
@@ -76,6 +80,7 @@ const initialState: AppState = {
     "Tom": "1234",
     "Guest": "0000",
   },
+  trainingModules: defaultTrainingModules,
 };
 
 function appReducer(state: AppState, action: Action): AppState {
@@ -87,6 +92,7 @@ function appReducer(state: AppState, action: Action): AppState {
         ...initialState,
         trainerPins: state.trainerPins,
         starters: state.starters, // Keep starters on logout
+        trainingModules: state.trainingModules,
       };
     case 'SET_GUEST_TRAINER_NAME':
       return {
@@ -116,8 +122,8 @@ function appReducer(state: AppState, action: Action): AppState {
 
           let updatedTrainings = { ...newStarterData.trainings };
 
-          Object.keys(TRAINING_MODULES_MAP).forEach(moduleName => {
-            const moduleInfo = TRAINING_MODULES_MAP[moduleName];
+          Object.keys(state.trainingModules).forEach(moduleName => {
+            const moduleInfo = state.trainingModules[moduleName];
             if (moduleInfo.isDekit) {
               if (isNewDeptDekit && !updatedTrainings[moduleName]) {
                 // Add Dekit training if not present
@@ -231,6 +237,35 @@ function appReducer(state: AppState, action: Action): AppState {
         trainerPins: newTrainerPins,
       };
     }
+    case 'ADD_TRAINING_MODULE': {
+      const { name, details } = action.payload;
+      const newTrainingModules = { ...state.trainingModules, [name]: details };
+      return { ...state, trainingModules: newTrainingModules };
+    }
+    case 'UPDATE_TRAINING_MODULE': {
+      const { name, details } = action.payload;
+      return {
+        ...state,
+        trainingModules: {
+          ...state.trainingModules,
+          [name]: details,
+        },
+      };
+    }
+    case 'DELETE_TRAINING_MODULE': {
+      const { name } = action.payload;
+      const newTrainingModules = { ...state.trainingModules };
+      delete newTrainingModules[name];
+      // Optionally, also remove from all starters
+      const newStarters = state.starters.map(s => {
+        const newTrainings = { ...s.trainings };
+        if (newTrainings[name]) {
+          delete newTrainings[name];
+        }
+        return { ...s, trainings: newTrainings };
+      });
+      return { ...state, trainingModules: newTrainingModules, starters: newStarters };
+    }
     default:
       return state;
   }
@@ -262,6 +297,9 @@ type AppContextType = {
   setGuestTrainerName: (name: string) => void;
   addTrainer: (name: string, pin: string) => void;
   deleteTrainer: (name: string) => void;
+  addTrainingModule: (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => void;
+  updateTrainingModule: (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => void;
+  deleteTrainingModule: (name: string) => void;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -307,12 +345,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     let trainings = starterData.trainings;
     
-    // If trainings are not pre-populated (i.e., not from CSV), initialize them.
     if (Object.keys(trainings).length === 0) {
-      trainings = Object.keys(TRAINING_MODULES_MAP).reduce(
+      trainings = Object.keys(state.trainingModules).reduce(
         (acc, moduleName) => {
-          // By default, only non-Dekit modules are added
-          if (!TRAINING_MODULES_MAP[moduleName].isDekit) {
+          if (!state.trainingModules[moduleName].isDekit) {
             acc[moduleName] = {
               completed: false,
               signedBy: null,
@@ -328,8 +364,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       const dekitDepartments = ['DEKIT AM', 'DEKIT PM', 'DEKIT NTS'];
       if (starterData.department && dekitDepartments.includes(starterData.department)) {
-        Object.keys(TRAINING_MODULES_MAP).forEach(moduleName => {
-          if (TRAINING_MODULES_MAP[moduleName].isDekit) {
+        Object.keys(state.trainingModules).forEach(moduleName => {
+          if (state.trainingModules[moduleName].isDekit) {
               trainings[moduleName] = {
                 completed: false,
                 signedBy: null,
@@ -497,6 +533,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'DELETE_TRAINER', payload: { name } });
   };
 
+  const addTrainingModule = (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => {
+    dispatch({ type: 'ADD_TRAINING_MODULE', payload: { name, details } });
+  };
+  const updateTrainingModule = (name: string, details: { daysToRenew: number; pdfUrl?: string; isDekit?: boolean }) => {
+    dispatch({ type: 'UPDATE_TRAINING_MODULE', payload: { name, details } });
+  };
+  const deleteTrainingModule = (name: string) => {
+    dispatch({ type: 'DELETE_TRAINING_MODULE', payload: { name } });
+  };
+
   const value = {
     state,
     login,
@@ -523,6 +569,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setGuestTrainerName,
     addTrainer,
     deleteTrainer,
+    addTrainingModule,
+    updateTrainingModule,
+    deleteTrainingModule,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
@@ -535,8 +584,7 @@ export function useApp() {
   }
   const { state, ...rest } = context;
   const trainerNames = Object.keys(state.trainerPins).sort();
+  const trainingModules = state.trainingModules;
 
-  return { ...state, ...rest, trainerNames };
+  return { ...state, ...rest, trainerNames, trainingModules };
 }
-
-    

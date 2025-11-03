@@ -13,7 +13,8 @@ import { BulkAddStarters } from './bulk-add-starters';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { AddTrainerForm } from './add-trainer-form';
 import { useApp } from '@/app/contexts/app-provider';
-import { UserPlus } from 'lucide-react';
+import { UserPlus, BookCopy } from 'lucide-react';
+import { TrainingManagement } from './training-management';
 
 export function OnboardingSection() {
   const { trainerName } = useApp();
@@ -25,14 +26,13 @@ export function OnboardingSection() {
       <Card className="shadow-lg">
         <Tabs defaultValue="add-starter">
           <CardHeader className="bg-muted/30 p-0 border-b">
-            <TabsList className="w-full justify-start rounded-none bg-transparent p-0">
+            <TabsList className="w-full justify-start rounded-none bg-transparent p-0 grid grid-cols-2">
               <TabsTrigger value="add-starter" className="flex-1 rounded-none border-r data-[state=active]:bg-background data-[state=active]:shadow-none">Add Starter</TabsTrigger>
-              {isMainTrainer && (
-                <TabsTrigger value="add-trainer" className="flex-1 rounded-none data-[state=active]:bg-background data-[state=active]:shadow-none">
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  Add Trainer
+              {isMainTrainer ? (
+                 <TabsTrigger value="manage" className="flex-1 rounded-none data-[state=active]:bg-background data-[state=active]:shadow-none">
+                    Manage
                 </TabsTrigger>
-              )}
+              ) : <div />}
             </TabsList>
           </CardHeader>
           <TabsContent value="add-starter">
@@ -43,10 +43,23 @@ export function OnboardingSection() {
             </CardContent>
           </TabsContent>
           {isMainTrainer && (
-            <TabsContent value="add-trainer">
-              <CardContent className="pt-6">
-                <AddTrainerForm />
-              </CardContent>
+            <TabsContent value="manage">
+                <Tabs defaultValue="add-trainer" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="add-trainer"><UserPlus className="mr-2 h-4 w-4" /> Trainers</TabsTrigger>
+                        <TabsTrigger value="manage-training"><BookCopy className="mr-2 h-4 w-4" /> Training</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="add-trainer">
+                         <CardContent className="pt-6">
+                            <AddTrainerForm />
+                        </CardContent>
+                    </TabsContent>
+                    <TabsContent value="manage-training">
+                        <CardContent className="pt-6">
+                            <TrainingManagement />
+                        </CardContent>
+                    </TabsContent>
+                </Tabs>
             </TabsContent>
           )}
         </Tabs>

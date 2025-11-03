@@ -1,9 +1,9 @@
+
 'use client';
 
 import { useApp } from '@/app/contexts/app-provider';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { TRAINING_MODULES_MAP } from '@/lib/data';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { FileUp, Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import React, { useRef, useState } from 'react';
@@ -19,7 +19,7 @@ type Result = {
 };
 
 export function BulkAddStarters() {
-  const { addStarter, starters, trainerName } = useApp();
+  const { addStarter, starters, trainerName, trainingModules } = useApp();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
@@ -110,18 +110,18 @@ export function BulkAddStarters() {
       const dekitDepartments = ['DEKIT AM', 'DEKIT PM', 'DEKIT NTS'];
       const isDekitStarter = department && dekitDepartments.includes(department);
       
-      const requiredModules = Object.keys(TRAINING_MODULES_MAP).filter(moduleName => {
-        const module = TRAINING_MODULES_MAP[moduleName];
+      const requiredModules = Object.keys(trainingModules).filter(moduleName => {
+        const module = trainingModules[moduleName];
         return !module.isDekit || (isDekitStarter && module.isDekit);
       });
 
-      const trainings = requiredModules.reduce(
+      const trainingsData = requiredModules.reduce(
         (acc, moduleName) => {
             const completionDateStr = row[moduleName];
             const completionDate = parseDate(completionDateStr);
             
             if (completionDate) {
-                 const { daysToRenew } = TRAINING_MODULES_MAP[moduleName];
+                 const { daysToRenew } = trainingModules[moduleName];
                  let renewalDateString: string | null = null;
                  if (daysToRenew && daysToRenew > 0) {
                      const renewalDate = addDays(completionDate, daysToRenew);
@@ -149,13 +149,13 @@ export function BulkAddStarters() {
         {} as Record<string, any>
       );
       
-      const allRequiredModulesCompleted = requiredModules.every(moduleName => trainings[moduleName]?.completed);
+      const allRequiredModulesCompleted = requiredModules.every(moduleName => trainingsData[moduleName]?.completed);
       
       const success = addStarter({
         name,
         employeeId,
         startDate: formattedStartDate,
-        trainings: trainings,
+        trainings: trainingsData,
         agency,
         department,
         finalSignOff: allRequiredModulesCompleted && trainerName ? {
