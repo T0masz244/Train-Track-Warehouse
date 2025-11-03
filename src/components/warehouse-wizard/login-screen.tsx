@@ -39,11 +39,7 @@ export function LoginScreen() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4">
        <div className="p-2 bg-primary text-primary-foreground w-full shadow-lg mb-8 rounded-lg flex justify-between items-center">
-         <div className="flex-1"></div>
-         <div className="flex-1 flex justify-center">
-            <h1 className="text-lg font-bold text-center">Warehouse Training Tracker</h1>
-         </div>
-         <div className="flex-1 flex justify-end">
+         <div className="flex-1 flex justify-start">
             <div className="relative h-12 w-48">
                 <Image
                     src="/new-logo.png"
@@ -54,6 +50,10 @@ export function LoginScreen() {
                 />
             </div>
          </div>
+         <div className="flex-1 flex justify-center">
+            <h1 className="text-lg font-bold text-center">Warehouse Training Tracker</h1>
+         </div>
+         <div className="flex-1"></div>
        </div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
