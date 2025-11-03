@@ -1,0 +1,3 @@
+This folder is for static assets like images, fonts, etc.
+
+You can upload your new logo file here. Once you do, please let me know the exact filename (e.g., 'new-logo.png') so I can update the header.
