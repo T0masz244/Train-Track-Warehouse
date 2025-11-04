@@ -10,20 +10,21 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import React from 'react';
 import { Input } from '../ui/input';
-import { ChevronDown, ChevronUp, FileDown, Search, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { calculateCompletion, TrainingDetails } from './starter-details';
 import { Button } from '../ui/button';
 import { Progress } from '../ui/progress';
-import Link from 'next/link';
 import { formatDate } from '@/lib/utils';
 import { RenewalsList, CompletedStartersGrid, OverdueRenewalsList } from './starter-list-components';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { StarterMobileCard } from './starter-mobile-card';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '../ui/select';
+import { DEPARTMENTS } from '@/lib/data';
 
 
 export function StartersList() {
@@ -32,6 +33,7 @@ export function StartersList() {
   const isGuest = trainerName?.startsWith('Guest');
   const [activeTab, setActiveTab] = useState<'active' | 'completed' | 'refresher'>(isGuest ? 'completed' : 'active');
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeFilter, setActiveFilter] = useState('All');
   const isMobile = useIsMobile();
 
   const toggleExpand = (starterId: string) => {
@@ -47,7 +49,20 @@ export function StartersList() {
     setExpandedStarters([]);
   }
 
-  const activeStarters = starters.filter(s => !s.finalSignOff).sort((a, b) => a.name.localeCompare(b.name));
+  const activeStarters = useMemo(() => 
+    starters.filter(s => !s.finalSignOff).sort((a, b) => a.name.localeCompare(b.name)),
+    [starters]
+  );
+  
+  const agencies = useMemo(() => [...new Set(activeStarters.map(s => s.agency).filter(Boolean).sort())], [activeStarters]);
+
+  const filteredActiveStarters = useMemo(() => {
+      if (activeFilter === 'All') {
+          return activeStarters;
+      }
+      return activeStarters.filter(s => s.agency === activeFilter || s.department === activeFilter);
+  }, [activeStarters, activeFilter]);
+
 
   const searchedStarters = starters.filter(starter => 
     searchTerm && (
@@ -64,11 +79,13 @@ export function StartersList() {
             </div>
         )
     }
+    
+    const startersToRender = filteredActiveStarters;
 
     if (isMobile) {
         return (
             <div className="space-y-4">
-                {activeStarters.map(starter => (
+                {startersToRender.map(starter => (
                     <StarterMobileCard 
                         key={starter.id}
                         starter={starter}
@@ -91,7 +108,7 @@ export function StartersList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {activeStarters.map((starter) => {
+              {startersToRender.map((starter) => {
                   const isExpanded = expandedStarters.includes(starter.id);
                   const completion = calculateCompletion(starter);
                   const startDate = formatDate(starter.startDate);
@@ -152,6 +169,11 @@ export function StartersList() {
                 })}
             </TableBody>
           </Table>
+          {startersToRender.length === 0 && (
+            <div className="text-center text-muted-foreground p-8">
+              No active starters match the current filter.
+            </div>
+          )}
         </div>
     );
   };
@@ -272,7 +294,29 @@ export function StartersList() {
         <TabsTrigger value="refresher" className={cn(isGuest && 'hidden')}>Refresher</TabsTrigger>
       </TabsList>
 
-      <TabsContent value="active" className={cn('mt-4', isGuest && 'hidden')}>
+      <TabsContent value="active" className={cn('mt-4 space-y-4', isGuest && 'hidden')}>
+        <div className="max-w-sm">
+            <Select value={activeFilter} onValueChange={setActiveFilter}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Filter by agency or department..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="All">All Active Starters</SelectItem>
+                    {agencies.length > 0 && (
+                        <SelectGroup>
+                            <SelectLabel>Agencies</SelectLabel>
+                            {agencies.map(agency => <SelectItem key={agency} value={agency!}>{agency}</SelectItem>)}
+                        </SelectGroup>
+                    )}
+                    {DEPARTMENTS.length > 0 && (
+                         <SelectGroup>
+                            <SelectLabel>Departments</SelectLabel>
+                            {DEPARTMENTS.map(dept => <SelectItem key={dept} value={dept}>{dept}</SelectItem>)}
+                        </SelectGroup>
+                    )}
+                </SelectContent>
+            </Select>
+        </div>
         {renderActiveList()}
       </TabsContent>
       <TabsContent value="completed">
