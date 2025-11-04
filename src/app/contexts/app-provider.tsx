@@ -256,10 +256,19 @@ function appReducer(state: AppState, action: Action): AppState {
         const dekitDepartments = ['DEKIT AM', 'DEKIT PM', 'DEKIT NTS'];
         const isDeptDekit = starter.department ? dekitDepartments.includes(starter.department) : false;
 
+        let shouldAddModule = false;
         // If the module is Dekit-specific, only add it to starters in a Dekit department.
-        // If the module is not Dekit-specific, add it to everyone.
-        if ((details.isDekit && isDeptDekit) || !details.isDekit) {
-            return {
+        if (details.isDekit) {
+            if (isDeptDekit) {
+                shouldAddModule = true;
+            }
+        } else {
+            // If the module is not Dekit-specific, add it to everyone.
+            shouldAddModule = true;
+        }
+
+        if (shouldAddModule) {
+            const updatedStarter = {
                 ...starter,
                 trainings: {
                     ...starter.trainings,
@@ -271,7 +280,10 @@ function appReducer(state: AppState, action: Action): AppState {
                         renewalDate: null,
                     },
                 },
+                // If a final sign-off existed, it's no longer valid.
+                finalSignOff: undefined, 
             };
+            return updatedStarter;
         }
         return starter;
       });
