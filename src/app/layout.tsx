@@ -36,7 +36,7 @@ export default function RootLayout({
                 <Image
                 src="/footerfile.svg"
                 alt="Footer Logo"
-                width={150}
+                width={200}
                 height={50}
                 className="object-contain filter invert brightness-0"
                 />
