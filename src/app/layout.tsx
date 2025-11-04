@@ -15,6 +15,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'Warehouse Wizard',
   description: 'Warehouse Training Tracker',
+  icons: {
+    icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>',
+  },
 };
 
 export default function RootLayout({
@@ -36,8 +39,8 @@ export default function RootLayout({
                 <Image
                 src="/footerfile.svg"
                 alt="Footer Logo"
-                width={200}
-                height={50}
+                width={100}
+                height={25}
                 className="object-contain filter invert brightness-0"
                 />
             </div>
