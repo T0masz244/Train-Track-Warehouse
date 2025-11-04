@@ -1,3 +1,4 @@
+
 'use client';
 import { useApp } from '@/app/contexts/app-provider';
 import {
@@ -46,7 +47,7 @@ export function StartersList() {
     setExpandedStarters([]);
   }
 
-  const activeStarters = starters.filter(s => !s.finalSignOff);
+  const activeStarters = starters.filter(s => !s.finalSignOff).sort((a, b) => a.name.localeCompare(b.name));
 
   const searchedStarters = starters.filter(starter => 
     searchTerm && (
@@ -98,7 +99,8 @@ export function StartersList() {
                     <React.Fragment key={starter.id}>
                     <TableRow
                       data-state={isExpanded ? 'open' : 'closed'}
-                      className="data-[state=open]:bg-muted/50"
+                      className="data-[state=open]:bg-muted/50 cursor-pointer"
+                      onClick={() => toggleExpand(starter.id)}
                     >
                       <TableCell className="font-semibold">
                         {starter.name}
@@ -134,7 +136,6 @@ export function StartersList() {
                       <TableCell className="text-center">
                           <div className='flex flex-col items-center gap-2'>
                               <Button
-                                  onClick={() => toggleExpand(starter.id)}
                                   variant="outline"
                                   size="sm"
                                   className="w-32"
@@ -142,14 +143,6 @@ export function StartersList() {
                                   {isExpanded ? 'Hide Details' : 'View Details'}
                                   {isExpanded ? <ChevronUp className="ml-2 h-4 w-4" /> : <ChevronDown className="ml-2 h-4 w-4" />}
                               </Button>
-                              {completion === 100 && (
-                                  <Button asChild size="sm" variant="secondary" className="w-32 bg-blue-600 hover:bg-blue-700 text-white">
-                                      <Link href={`/starters/${starter.id}/report`}>
-                                          <FileDown className="mr-2 h-4 w-4"/>
-                                          PDF Report
-                                      </Link>
-                                  </Button>
-                              )}
                           </div>
                       </TableCell>
                     </TableRow>
@@ -189,8 +182,6 @@ export function StartersList() {
                         starter={starter}
                         isExpanded={expandedStarters.includes(starter.id)}
                         onToggleExpand={toggleExpand}
-                        showDelete={!!starter.finalSignOff}
-                        onDelete={() => openDeleteModal(starter.id)}
                     />
                 ))}
             </div>
@@ -216,8 +207,9 @@ export function StartersList() {
                         return (
                             <React.Fragment key={starter.id}>
                             <TableRow
-                            data-state={isExpanded ? 'open' : 'closed'}
-                            className="data-[state=open]:bg-muted/50"
+                              data-state={isExpanded ? 'open' : 'closed'}
+                              className="data-[state=open]:bg-muted/50 cursor-pointer"
+                              onClick={() => toggleExpand(starter.id)}
                             >
                             <TableCell className="font-semibold">
                                 {starter.name}
@@ -251,7 +243,6 @@ export function StartersList() {
                             <TableCell className="text-center">
                                 <div className='flex flex-col items-center gap-2'>
                                     <Button
-                                        onClick={() => toggleExpand(starter.id)}
                                         variant="outline"
                                         size="sm"
                                         className="w-32"
@@ -259,25 +250,6 @@ export function StartersList() {
                                         {isExpanded ? 'Hide Details' : 'View Details'}
                                         {isExpanded ? <ChevronUp className="ml-2 h-4 w-4" /> : <ChevronDown className="ml-2 h-4 w-4" />}
                                     </Button>
-                                    {completion === 100 && (
-                                        <Button asChild size="sm" variant="secondary" className="w-32 bg-blue-600 hover:bg-blue-700 text-white">
-                                            <Link href={`/starters/${starter.id}/report`}>
-                                                <FileDown className="mr-2 h-4 w-4"/>
-                                                PDF Report
-                                            </Link>
-                                        </Button>
-                                    )}
-                                    {!!starter.finalSignOff && (
-                                        <Button
-                                            onClick={() => openDeleteModal(starter.id)}
-                                            size="sm"
-                                            variant="destructive"
-                                            className="w-32"
-                                        >
-                                            <Trash2 className="mr-2 h-4 w-4" />
-                                            Delete Starter
-                                        </Button>
-                                    )}
                                 </div>
                             </TableCell>
                             </TableRow>
