@@ -251,7 +251,32 @@ function appReducer(state: AppState, action: Action): AppState {
     case 'ADD_TRAINING_MODULE': {
       const { name, details } = action.payload;
       const newTrainingModules = { ...state.trainingModules, [name]: details };
-      return { ...state, trainingModules: newTrainingModules };
+
+      const newStarters = state.starters.map(starter => {
+        const dekitDepartments = ['DEKIT AM', 'DEKIT PM', 'DEKIT NTS'];
+        const isDeptDekit = starter.department ? dekitDepartments.includes(starter.department) : false;
+
+        // If the module is Dekit-specific, only add it to starters in a Dekit department.
+        // If the module is not Dekit-specific, add it to everyone.
+        if ((details.isDekit && isDeptDekit) || !details.isDekit) {
+            return {
+                ...starter,
+                trainings: {
+                    ...starter.trainings,
+                    [name]: {
+                        completed: false,
+                        signedBy: null,
+                        completedDate: null,
+                        starterSignature: null,
+                        renewalDate: null,
+                    },
+                },
+            };
+        }
+        return starter;
+      });
+
+      return { ...state, trainingModules: newTrainingModules, starters: newStarters };
     }
     case 'UPDATE_TRAINING_MODULE': {
       const { name, details } = action.payload;
