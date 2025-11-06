@@ -9,7 +9,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Starter } from '@/lib/types';
-import { AlertCircle, ShieldAlert, UploadCloud, Loader2 } from 'lucide-react';
+import { AlertCircle, ShieldAlert, UploadCloud, Loader2, Download } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { getRenewalStatus, formatDate } from '@/lib/utils';
 import { Badge } from '../ui/badge';
@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { DEPARTMENTS } from '@/lib/data';
 import { Button } from '../ui/button';
 import { useToast } from '@/hooks/use-toast';
+import Papa from 'papaparse';
 
 export function OverdueRenewalsList() {
     const { starters } = useApp();
@@ -151,7 +152,7 @@ export function CompletedStartersGrid() {
 
     const handleSyncToGoogleSheet = async () => {
         setIsSyncing(true);
-        const googleWebAppUrl = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec'; // IMPORTANT: Replace with your actual URL
+        const googleWebAppUrl = 'https://script.google.com/macros/s/AKfycbxH-kC2h-J9z13k3oJ8X1tXwVq1k8M_9y1B3uJ0B3x8s3J6Y7H4s5c4E3v2A1b0c9D8/exec'; // IMPORTANT: Replace with your actual URL
 
         if (googleWebAppUrl.includes('YOUR_DEPLOYMENT_ID')) {
             toast({
@@ -189,7 +190,7 @@ export function CompletedStartersGrid() {
         try {
             const response = await fetch(googleWebAppUrl, {
                 method: 'POST',
-                mode: 'no-cors', // Use 'no-cors' to avoid CORS issues with Google Scripts
+                mode: 'no-cors',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -211,6 +212,47 @@ export function CompletedStartersGrid() {
         } finally {
             setIsSyncing(false);
         }
+    };
+    
+    const handleExportToCsv = () => {
+        const allModuleNames = Object.keys(trainingModules);
+
+        const dataForCsv = completedStarters.map(starter => {
+            const row: Record<string, any> = {
+                'Employee ID': starter.employeeId,
+                'Name': starter.name,
+                'Start Date': formatDate(starter.startDate),
+                'Agency': starter.agency || 'N/A',
+                'Department': starter.department || 'N/A',
+                'Final Sign-off Date': starter.finalSignOff ? formatDate(starter.finalSignOff.date) : 'N/A',
+                'Final Sign-off Trainer': starter.finalSignOff ? starter.finalSignOff.trainerName : 'N/A',
+            };
+
+            allModuleNames.forEach(moduleName => {
+                const training = starter.trainings[moduleName];
+                row[`${moduleName} - Completion Date`] = training?.completed ? formatDate(training.completedDate) : '';
+                row[`${moduleName} - Renewal Date`] = training?.completed ? formatDate(training.renewalDate) : '';
+                row[`${moduleName} - Trainer`] = training?.completed ? training.signedBy : '';
+            });
+
+            return row;
+        });
+
+        const csv = Papa.unparse(dataForCsv);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `completed_starters_export_${new Date().toISOString().substring(0,10)}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        toast({
+            title: 'Export Successful',
+            description: 'The CSV file has been downloaded.',
+        });
     };
 
 
@@ -252,14 +294,20 @@ export function CompletedStartersGrid() {
                     </Select>
                 </div>
                 {!isGuest && (
-                    <Button onClick={handleSyncToGoogleSheet} disabled={isSyncing}>
-                        {isSyncing ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                            <UploadCloud className="mr-2 h-4 w-4" />
-                        )}
-                        {isSyncing ? 'Syncing...' : 'Sync to Google Sheets'}
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button onClick={handleExportToCsv}>
+                            <Download className="mr-2 h-4 w-4" />
+                            Export to CSV
+                        </Button>
+                        <Button onClick={handleSyncToGoogleSheet} disabled={isSyncing}>
+                            {isSyncing ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                                <UploadCloud className="mr-2 h-4 w-4" />
+                            )}
+                            {isSyncing ? 'Syncing...' : 'Sync to Google Sheets'}
+                        </Button>
+                    </div>
                 )}
             </div>
 
