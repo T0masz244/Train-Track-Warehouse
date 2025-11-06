@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   title: 'Warehouse Wizard',
   description: 'Warehouse Training Tracker',
   icons: {
-    icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>',
+    icon: '/favicon.ico',
   },
 };
 
@@ -39,9 +40,10 @@ export default function RootLayout({
                 <Image
                 src="/footerfile.svg"
                 alt="Footer Logo"
-                width={100}
-                height={25}
+                width={80}
+                height={20}
                 className="object-contain filter invert brightness-0"
+                style={{ height: 'auto' }}
                 />
             </div>
           </footer>
