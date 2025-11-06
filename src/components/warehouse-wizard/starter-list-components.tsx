@@ -153,7 +153,7 @@ export function CompletedStartersGrid() {
 
     const handleSyncToGoogleSheet = async () => {
         setIsSyncing(true);
-        const googleWebAppUrl = 'https://script.google.com/macros/s/AKfycbxH-kC2h-J9z13k3oJ8X1tXwVq1k8M_9y1B3uJ0B3x8s3J6Y7H4s5c4E3v2A1b0c9D8/exec'; // IMPORTANT: Replace with your actual URL
+        const googleWebAppUrl = 'https://script.google.com/macros/s/AKfycbzR4xGDn-pvkZIERj8b5RpB21RK9ehUeuToU7KOiu6-kLSB_0oZswXYQTt2XwgZxSHhrQ/exec';
 
         if (googleWebAppUrl.includes('YOUR_DEPLOYMENT_ID')) {
             toast({
