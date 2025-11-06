@@ -17,9 +17,7 @@ export const metadata: Metadata = {
   title: 'Warehouse Wizard',
   description: 'Warehouse Training Tracker',
   icons: {
-    icon: [
-      { url: '/favicon.png', type: 'image/png' },
-    ],
+    icon: '/favicon.png?v=2',
   },
 };
 
