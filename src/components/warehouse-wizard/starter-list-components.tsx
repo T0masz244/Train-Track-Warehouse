@@ -9,13 +9,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Starter } from '@/lib/types';
-import { AlertCircle, ShieldAlert } from 'lucide-react';
+import { AlertCircle, ShieldAlert, UploadCloud, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { getRenewalStatus, formatDate } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 import React, { useState, useMemo } from 'react';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '../ui/select';
 import { DEPARTMENTS } from '@/lib/data';
+import { Button } from '../ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 export function OverdueRenewalsList() {
     const { starters } = useApp();
@@ -126,8 +128,10 @@ export function RenewalsList() {
 }
 
 export function CompletedStartersGrid() {
-    const { starters, openCompletedDetailsModal, openAdditionalTrainingModal, trainerName } = useApp();
+    const { starters, openCompletedDetailsModal, openAdditionalTrainingModal, trainerName, trainingModules } = useApp();
     const [filter, setFilter] = useState('All');
+    const [isSyncing, setIsSyncing] = useState(false);
+    const { toast } = useToast();
     const isGuest = trainerName?.startsWith('Guest');
 
     const completedStarters = useMemo(() => 
@@ -145,6 +149,71 @@ export function CompletedStartersGrid() {
     }, [completedStarters, filter]);
 
 
+    const handleSyncToGoogleSheet = async () => {
+        setIsSyncing(true);
+        const googleWebAppUrl = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec'; // IMPORTANT: Replace with your actual URL
+
+        if (googleWebAppUrl.includes('YOUR_DEPLOYMENT_ID')) {
+            toast({
+                variant: 'destructive',
+                title: 'Sync Failed',
+                description: 'The Google Sheets URL has not been configured.',
+            });
+            setIsSyncing(false);
+            return;
+        }
+        
+        const allModuleNames = Object.keys(trainingModules);
+
+        const dataToSend = completedStarters.map(starter => {
+            const starterData: Record<string, any> = {
+                'Employee ID': starter.employeeId,
+                'Name': starter.name,
+                'Start Date': formatDate(starter.startDate),
+                'Agency': starter.agency || 'N/A',
+                'Department': starter.department || 'N/A',
+                'Final Sign-off Date': starter.finalSignOff ? formatDate(starter.finalSignOff.date) : 'N/A',
+                'Final Sign-off Trainer': starter.finalSignOff ? starter.finalSignOff.trainerName : 'N/A',
+            };
+
+            allModuleNames.forEach(moduleName => {
+                const training = starter.trainings[moduleName];
+                starterData[`${moduleName} - Date`] = training?.completed ? formatDate(training.completedDate) : '';
+                starterData[`${moduleName} - Renewal`] = training?.completed ? formatDate(training.renewalDate) : '';
+                starterData[`${moduleName} - Trainer`] = training?.completed ? training.signedBy : '';
+            });
+
+            return starterData;
+        });
+
+        try {
+            const response = await fetch(googleWebAppUrl, {
+                method: 'POST',
+                mode: 'no-cors', // Use 'no-cors' to avoid CORS issues with Google Scripts
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dataToSend),
+            });
+
+            toast({
+                title: 'Sync Initiated',
+                description: 'Completed starters data has been sent to Google Sheets for processing.',
+            });
+
+        } catch (error) {
+            console.error('Error syncing to Google Sheet:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Sync Failed',
+                description: 'Could not send data to Google Sheets. Check console for details.',
+            });
+        } finally {
+            setIsSyncing(false);
+        }
+    };
+
+
     if (completedStarters.length === 0) {
         return <p className="text-center text-muted-foreground py-12">No starters have been fully signed off yet.</p>
     }
@@ -159,27 +228,39 @@ export function CompletedStartersGrid() {
 
     return (
         <div className="mt-4">
-            <div className="mb-6 max-w-sm">
-                <Select value={filter} onValueChange={setFilter}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Filter by agency or department..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="All">All Completed Starters</SelectItem>
-                        {agencies.length > 0 && (
-                            <SelectGroup>
-                                <SelectLabel>Agencies</SelectLabel>
-                                {agencies.map(agency => <SelectItem key={agency} value={agency!}>{agency}</SelectItem>)}
-                            </SelectGroup>
+            <div className="flex flex-wrap gap-4 justify-between items-center mb-6">
+                <div className="max-w-sm w-full sm:w-auto">
+                    <Select value={filter} onValueChange={setFilter}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Filter by agency or department..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="All">All Completed Starters</SelectItem>
+                            {agencies.length > 0 && (
+                                <SelectGroup>
+                                    <SelectLabel>Agencies</SelectLabel>
+                                    {agencies.map(agency => <SelectItem key={agency} value={agency!}>{agency}</SelectItem>)}
+                                </SelectGroup>
+                            )}
+                            {DEPARTMENTS.length > 0 && (
+                                <SelectGroup>
+                                    <SelectLabel>Departments</SelectLabel>
+                                    {DEPARTMENTS.map(dept => <SelectItem key={dept} value={dept}>{dept}</SelectItem>)}
+                                </SelectGroup>
+                            )}
+                        </SelectContent>
+                    </Select>
+                </div>
+                {!isGuest && (
+                    <Button onClick={handleSyncToGoogleSheet} disabled={isSyncing}>
+                        {isSyncing ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <UploadCloud className="mr-2 h-4 w-4" />
                         )}
-                        {DEPARTMENTS.length > 0 && (
-                             <SelectGroup>
-                                <SelectLabel>Departments</SelectLabel>
-                                {DEPARTMENTS.map(dept => <SelectItem key={dept} value={dept}>{dept}</SelectItem>)}
-                            </SelectGroup>
-                        )}
-                    </SelectContent>
-                </Select>
+                        {isSyncing ? 'Syncing...' : 'Sync to Google Sheets'}
+                    </Button>
+                )}
             </div>
 
             {filteredStarters.length > 0 ? (
