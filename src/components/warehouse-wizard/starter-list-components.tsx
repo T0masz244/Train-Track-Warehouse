@@ -1,3 +1,4 @@
+
 'use client';
 import { useApp } from '@/app/contexts/app-provider';
 import {
@@ -270,8 +271,8 @@ export function CompletedStartersGrid() {
 
     return (
         <div className="mt-4">
-            <div className="flex flex-wrap gap-4 justify-between items-center mb-6">
-                <div className="max-w-sm w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row gap-4 justify-between items-center mb-6">
+                <div className="w-full sm:w-auto sm:max-w-xs">
                     <Select value={filter} onValueChange={setFilter}>
                         <SelectTrigger>
                             <SelectValue placeholder="Filter by agency or department..." />
@@ -294,7 +295,7 @@ export function CompletedStartersGrid() {
                     </Select>
                 </div>
                 {!isGuest && (
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 w-full sm:w-auto justify-end">
                         <Button onClick={handleExportToCsv}>
                             <Download className="mr-2 h-4 w-4" />
                             Export to CSV
